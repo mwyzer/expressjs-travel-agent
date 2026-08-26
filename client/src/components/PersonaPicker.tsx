@@ -1,7 +1,14 @@
-import { PERSONAS } from "../data/personas.js";
-import PersonaIcon from "./PersonaIcon.jsx";
+import type { CSSProperties } from "react";
+import { PERSONAS } from "../data/personas";
+import PersonaIcon from "./PersonaIcon";
+import type { PersonaCode } from "../types";
 
-export default function PersonaPicker({ selected, onSelect }) {
+interface PersonaPickerProps {
+  selected: PersonaCode | null;
+  onSelect: (code: PersonaCode | null) => void;
+}
+
+export default function PersonaPicker({ selected, onSelect }: PersonaPickerProps) {
   return (
     <div className="persona-grid" role="radiogroup" aria-label="Traveler persona">
       {PERSONAS.map((p, i) => {
@@ -13,7 +20,7 @@ export default function PersonaPicker({ selected, onSelect }) {
             role="radio"
             aria-checked={active}
             className={`stamp${active ? " stamp--active" : ""}`}
-            style={{ "--tilt": `${(i % 2 === 0 ? -1 : 1) * (2 + (i % 3))}deg` }}
+            style={{ "--tilt": `${(i % 2 === 0 ? -1 : 1) * (2 + (i % 3))}deg` } as CSSProperties}
             onClick={() => onSelect(active ? null : p.code)}
           >
             <span className="stamp__code">{p.code}</span>

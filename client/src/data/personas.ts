@@ -1,4 +1,6 @@
-export const PERSONAS = [
+import type { Persona } from "../types";
+
+export const PERSONAS: Persona[] = [
   {
     code: "ADV",
     name: "Adventurer",

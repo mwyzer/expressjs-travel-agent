@@ -1,13 +1,25 @@
-import { useState } from "react";
-import MicButton from "./MicButton.jsx";
-import PhotoButton from "./PhotoButton.jsx";
+import { useState, type KeyboardEvent } from "react";
+import MicButton from "./MicButton";
+import PhotoButton from "./PhotoButton";
+import type { TripValues, VoiceBriefFields } from "../types";
 
 const MIN_BUDGET = 200;
 const MAX_BUDGET = 12000;
 const BUDGET_STEP = 100;
 
-function formatMoney(n) {
+function formatMoney(n: number) {
   return `$${Number(n).toLocaleString("en-US")}`;
+}
+
+interface TripFormProps {
+  values: TripValues;
+  onChange: (field: keyof TripValues, value: string | number) => void;
+  interests: string[];
+  onAddInterest: (tag: string) => void;
+  onRemoveInterest: (tag: string) => void;
+  suggestions?: string[];
+  onVoiceBrief: (fields: VoiceBriefFields) => void;
+  onPhotoDestination: (destination: string) => void;
 }
 
 export default function TripForm({
@@ -19,7 +31,7 @@ export default function TripForm({
   suggestions,
   onVoiceBrief,
   onPhotoDestination
-}) {
+}: TripFormProps) {
   const [interestDraft, setInterestDraft] = useState("");
 
   function commitInterest() {
@@ -29,7 +41,7 @@ export default function TripForm({
     setInterestDraft("");
   }
 
-  function handleInterestKeyDown(e) {
+  function handleInterestKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Enter" || e.key === ",") {
       e.preventDefault();
       commitInterest();
@@ -137,7 +149,7 @@ export default function TripForm({
             />
           </div>
         </div>
-        {suggestions?.length > 0 && (
+        {suggestions && suggestions.length > 0 && (
           <div className="suggestions">
             <span className="suggestions__label">Suggested for this persona</span>
             <div className="suggestions__row">

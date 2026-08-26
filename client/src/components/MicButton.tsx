@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { PERSONAS } from "../data/personas.js";
-import { speak, stopSpeaking } from "../utils/speech.js";
+import { PERSONAS } from "../data/personas";
+import { speak, stopSpeaking } from "../utils/speech";
+import type { VoiceBriefFields } from "../types";
+
+type MicStatus = "idle" | "recording" | "transcribing" | "done" | "error";
 
 const MAX_RECORDING_MS = 12000;
 const MIME_CANDIDATES = [
@@ -21,8 +24,8 @@ const supported =
   typeof window !== "undefined" &&
   !!window.MediaRecorder;
 
-function summarize(fields) {
-  const parts = [];
+function summarize(fields: VoiceBriefFields) {
+  const parts: string[] = [];
   if (fields.destination) parts.push(fields.destination);
   if (fields.days) parts.push(`${fields.days} day${fields.days === 1 ? "" : "s"}`);
   if (fields.budget) parts.push(`$${fields.budget.toLocaleString("en-US")}`);
@@ -34,8 +37,8 @@ function summarize(fields) {
   return parts.join(" · ");
 }
 
-function announce(fields) {
-  const parts = ["Got it."];
+function announce(fields: VoiceBriefFields) {
+  const parts: string[] = ["Got it."];
   if (fields.destination) parts.push(`Destination: ${fields.destination}.`);
   if (fields.days) parts.push(`${fields.days} day${fields.days === 1 ? "" : "s"}.`);
   if (fields.budget) parts.push(`Budget: ${fields.budget.toLocaleString("en-US")} dollars.`);
@@ -47,14 +50,19 @@ function announce(fields) {
   return parts.join(" ");
 }
 
-export default function MicButton({ onResult, disabled }) {
-  const [status, setStatus] = useState("idle"); // idle | recording | transcribing | done | error
+interface MicButtonProps {
+  onResult: (fields: VoiceBriefFields) => void;
+  disabled?: boolean;
+}
+
+export default function MicButton({ onResult, disabled }: MicButtonProps) {
+  const [status, setStatus] = useState<MicStatus>("idle");
   const [message, setMessage] = useState("");
-  const recorderRef = useRef(null);
-  const chunksRef = useRef([]);
-  const streamRef = useRef(null);
-  const timeoutRef = useRef(null);
-  const clearRef = useRef(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<BlobPart[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const clearRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     return () => {
@@ -65,7 +73,7 @@ export default function MicButton({ onResult, disabled }) {
     };
   }, []);
 
-  function flash(nextStatus, text) {
+  function flash(nextStatus: MicStatus, text: string) {
     setStatus(nextStatus);
     setMessage(text);
     clearTimeout(clearRef.current);

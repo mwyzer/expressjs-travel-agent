@@ -1,6 +1,7 @@
-import ListenButton from "./ListenButton.jsx";
+import ListenButton from "./ListenButton";
+import type { Itinerary } from "../types";
 
-function speechText(itinerary) {
+function speechText(itinerary: Itinerary) {
   const parts = [`Your ${itinerary.destination} itinerary.`];
   if (itinerary.summary) parts.push(itinerary.summary);
 
@@ -16,7 +17,11 @@ function speechText(itinerary) {
   return parts.join(" ");
 }
 
-export default function ItineraryResults({ itinerary }) {
+interface ItineraryResultsProps {
+  itinerary: Itinerary | null;
+}
+
+export default function ItineraryResults({ itinerary }: ItineraryResultsProps) {
   if (!itinerary) return null;
 
   return (

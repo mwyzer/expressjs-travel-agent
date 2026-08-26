@@ -1,4 +1,7 @@
-const PATHS = {
+import type { ReactNode } from "react";
+import type { PersonaCode } from "../types";
+
+const PATHS: Record<PersonaCode, ReactNode> = {
   ADV: (
     <>
       <path d="M3 19 L9.5 7 L13 13 L15.5 9 L21 19 Z" />
@@ -40,7 +43,12 @@ const PATHS = {
   )
 };
 
-export default function PersonaIcon({ code, className }) {
+interface PersonaIconProps {
+  code: PersonaCode;
+  className?: string;
+}
+
+export default function PersonaIcon({ code, className }: PersonaIconProps) {
   return (
     <svg
       className={className}

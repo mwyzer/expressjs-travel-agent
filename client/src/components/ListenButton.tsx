@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
-import { speechSupported, stopSpeaking } from "../utils/speech.js";
+import { speechSupported, stopSpeaking } from "../utils/speech";
 
-export default function ListenButton({ text }) {
+interface ListenButtonProps {
+  text: string;
+}
+
+export default function ListenButton({ text }: ListenButtonProps) {
   const [speaking, setSpeaking] = useState(false);
 
   useEffect(() => {

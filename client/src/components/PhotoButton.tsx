@@ -1,13 +1,20 @@
-import { useRef, useState } from "react";
-import { speak } from "../utils/speech.js";
+import { useRef, useState, type ChangeEvent } from "react";
+import { speak } from "../utils/speech";
 
-export default function PhotoButton({ onResult, disabled }) {
-  const [status, setStatus] = useState("idle"); // idle | uploading | done | error
+type PhotoStatus = "idle" | "uploading" | "done" | "error";
+
+interface PhotoButtonProps {
+  onResult: (destination: string) => void;
+  disabled?: boolean;
+}
+
+export default function PhotoButton({ onResult, disabled }: PhotoButtonProps) {
+  const [status, setStatus] = useState<PhotoStatus>("idle");
   const [message, setMessage] = useState("");
-  const inputRef = useRef(null);
-  const clearRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const clearRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  function flash(nextStatus, text) {
+  function flash(nextStatus: PhotoStatus, text: string) {
     setStatus(nextStatus);
     setMessage(text);
     clearTimeout(clearRef.current);
@@ -16,7 +23,7 @@ export default function PhotoButton({ onResult, disabled }) {
     }, 3600);
   }
 
-  async function handleFile(e) {
+  async function handleFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;

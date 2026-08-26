@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/plan-trip", "destination": "https://travel-agent-api.onrender.com/plan-trip" },
+    { "source": "/transcribe-trip-brief", "destination": "https://travel-agent-api.onrender.com/transcribe-trip-brief" },
+    { "source": "/identify-destination", "destination": "https://travel-agent-api.onrender.com/identify-destination" }
+  ]
+}

@@ -1,37 +1,40 @@
-import { useMemo, useState } from "react";
-import Hero from "./components/Hero.jsx";
-import TripForm from "./components/TripForm.jsx";
-import PersonaPicker from "./components/PersonaPicker.jsx";
-import BoardingPassPreview from "./components/BoardingPassPreview.jsx";
-import ItineraryResults from "./components/ItineraryResults.jsx";
-import { PERSONAS } from "./data/personas.js";
+import { useMemo, useState, type FormEvent } from "react";
+import Hero from "./components/Hero";
+import TripForm from "./components/TripForm";
+import PersonaPicker from "./components/PersonaPicker";
+import BoardingPassPreview from "./components/BoardingPassPreview";
+import ItineraryResults from "./components/ItineraryResults";
+import { PERSONAS } from "./data/personas";
+import type { Itinerary, PersonaCode, TripValues, VoiceBriefFields } from "./types";
 import "./App.css";
 
-const DEFAULTS = { destination: "", days: 5, budget: 2000 };
+type Status = "idle" | "loading" | "error" | "done";
+
+const DEFAULTS: TripValues = { destination: "", days: 5, budget: 2000 };
 
 export default function App() {
-  const [values, setValues] = useState(DEFAULTS);
-  const [interests, setInterests] = useState([]);
-  const [persona, setPersona] = useState(null);
-  const [status, setStatus] = useState("idle"); // idle | loading | error | done
-  const [error, setError] = useState(null);
-  const [itinerary, setItinerary] = useState(null);
+  const [values, setValues] = useState<TripValues>(DEFAULTS);
+  const [interests, setInterests] = useState<string[]>([]);
+  const [persona, setPersona] = useState<PersonaCode | null>(null);
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [itinerary, setItinerary] = useState<Itinerary | null>(null);
 
   const activePersona = useMemo(() => PERSONAS.find((p) => p.code === persona), [persona]);
 
-  function handleChange(field, value) {
+  function handleChange(field: keyof TripValues, value: string | number) {
     setValues((v) => ({ ...v, [field]: value }));
   }
 
-  function addInterest(tag) {
+  function addInterest(tag: string) {
     setInterests((list) => (list.includes(tag) ? list : [...list, tag]));
   }
 
-  function removeInterest(tag) {
+  function removeInterest(tag: string) {
     setInterests((list) => list.filter((t) => t !== tag));
   }
 
-  function handleVoiceBrief(fields) {
+  function handleVoiceBrief(fields: VoiceBriefFields) {
     if (fields.destination) handleChange("destination", fields.destination);
     if (fields.days) handleChange("days", Math.min(30, fields.days));
     if (fields.budget) handleChange("budget", Math.min(12000, Math.max(200, fields.budget)));
@@ -39,11 +42,11 @@ export default function App() {
     fields.interests?.forEach(addInterest);
   }
 
-  function handlePhotoDestination(destination) {
+  function handlePhotoDestination(destination: string) {
     handleChange("destination", destination);
   }
 
-  async function handleSubmit(e) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!values.destination.trim()) return;
 
@@ -72,7 +75,7 @@ export default function App() {
       setItinerary(data.itinerary);
       setStatus("done");
     } catch (err) {
-      setError(err.message);
+      setError(err instanceof Error ? err.message : "Request failed");
       setStatus("error");
     }
   }

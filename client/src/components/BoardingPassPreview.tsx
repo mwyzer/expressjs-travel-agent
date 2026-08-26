@@ -1,15 +1,16 @@
-import { PERSONAS } from "../data/personas.js";
+import { PERSONAS } from "../data/personas";
+import type { PersonaCode, TripValues } from "../types";
 
-function budgetClass(budget) {
+function budgetClass(budget: number) {
   if (budget < 1000) return "BUDGET";
   if (budget < 3000) return "STANDARD";
   if (budget < 7000) return "COMFORT";
   return "LUXURY";
 }
 
-function barcodeBars(seed) {
+function barcodeBars(seed: string) {
   const str = seed || "TRAVEL-AGENT";
-  const bars = [];
+  const bars: number[] = [];
   for (let i = 0; i < 34; i++) {
     const code = str.charCodeAt(i % str.length) + i * 13;
     bars.push(1 + (code % 4));
@@ -17,7 +18,12 @@ function barcodeBars(seed) {
   return bars;
 }
 
-export default function BoardingPassPreview({ values, personaCode }) {
+interface BoardingPassPreviewProps {
+  values: TripValues;
+  personaCode: PersonaCode | null;
+}
+
+export default function BoardingPassPreview({ values, personaCode }: BoardingPassPreviewProps) {
   const persona = PERSONAS.find((p) => p.code === personaCode);
   const destination = values.destination?.trim() || "ANYWHERE";
   const seed = `${destination}-${values.days}-${values.budget}-${personaCode || ""}`;
